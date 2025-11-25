@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyAPK - Download Android Apps Safely</title>
+    
+    <!-- FAVICON: Using a green circle emoji for a simple, compliant logo -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🟢</text></svg>">
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for the green theme, layout, and animations */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light background */
+            min-height: 100vh;
+        }
+        .theme-gradient {
+            /* Light Green/Teal Gradient Theme */
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%); 
+        }
+        .app-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .app-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        /* Style for the fixed modal overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            z-index: 50;
+            overflow-y: auto;
+            padding: 1rem 0; /* Adjusted padding for better mobile fit */
+        }
+        .modal-content {
+            animation: slide-down 0.3s ease-out;
+            max-width: 95%; /* Responsive width */
+            margin: 1rem auto; /* Adjusted margin */
+        }
+        @media (min-width: 768px) {
+            .modal-content {
+                max-width: 900px;
+                margin: 2rem auto;
+            }
+        }
+        @keyframes slide-down {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Ensure the main content shifts correctly for mobile view */
+        .main-content {
+            min-height: calc(100vh - 120px); /* Height minus header and footer */
+        }
+
+        /* Active Navigation Link Styling */
+        .active-nav-link {
+            color: #059669 !important; /* Tailwind emerald-600 */
+            border-bottom: 3px solid #06b6d4; /* Tailwind teal-500 line */
+            padding-bottom: 12px; /* Ensure space for the border */
+            font-weight: 600 !important; /* Semi-bold */
+        }
+        /* Adjusting default link padding for consistency with active state */
+        .nav-link {
+            padding-bottom: 12px;
+            /* Added transition to make the change look smooth */
+            transition: all 0.2s ease-in-out; 
+        }
+        .nav-link:hover {
+            color: #10b981; /* Tailwind emerald-500 */
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navbar - Responsive flex behavior -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            
+            <!-- LOGO: Enhanced with a Lucide Icon -->
+            <a href="#" onclick="displayView('home'); return false;" 
+               class="flex items-center space-x-2 text-2xl font-extrabold text-gray-900 transition hover:text-emerald-700">
+                <i data-lucide="package-open" class="w-7 h-7 text-emerald-500"></i>
+                <span class="text-emerald-600">Easy</span><span class="text-teal-500">APK</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex space-x-6 items-center" id="navbarNav">
+                <!-- Home Link -->
+                <a href="#" id="navHome" onclick="displayView('home'); return false;" class="nav-link text-gray-600 hover:text-emerald-500 transition font-medium flex items-center">
+                    <i data-lucide="home" class="w-4 h-4 mr-1.5"></i>Home
+                </a>
+                <!-- Categories Link -->
+                <a href="#" id="navCategories" onclick="displayView('categories'); return false;" class="nav-link text-gray-600 hover:text-emerald-500 transition font-medium flex items-center">
+                    <i data-lucide="wrench" class="w-4 h-4 mr-1.5"></i>Categories
+                </a>
+                <!-- Top Apps Link -->
+                <a href="#" id="navTopApps" onclick="displayView('topApps'); return false;" class="nav-link text-gray-600 hover:text-emerald-500 transition font-medium flex items-center">
+                    <i data-lucide="award" class="w-4 h-4 mr-1.5"></i>Top Apps
+                </a>
+                <!-- Contact Link -->
+                <a href="#" id="navContact" onclick="displayView('contact'); return false;" class="nav-link text-gray-600 hover:text-emerald-500 transition font-medium flex items-center">
+                    <i data-lucide="mail" class="w-4 h-4 mr-1.5"></i>Contact
+                </a>
+            </div>
+            <!-- Mobile Menu Icon (Placeholder for functionality) -->
+            <button class="md:hidden text-gray-600 hover:text-emerald-500" onclick="alert('Menu functionality for mobile not implemented in this static version.');">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="flex-grow main-content">
+
+        <!-- Home View -->
+        <div id="homeView" class="container mx-auto px-4 py-6 md:py-10">
+            <!-- Hero Banner - Padding adjusted for mobile -->
+            <section class="theme-gradient text-center p-6 md:p-12 rounded-2xl mb-8 md:mb-12 shadow-xl">
+                <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
+                    Download Your Favorite Android Apps for Free
+                </h1>
+                <p class="text-base md:text-xl font-light text-white opacity-90 mb-6">
+                    Fast, secure, and always up-to-date direct downloads.
+                </p>
+                <!-- Search Bar Re-added for quick access -->
+                <div class="mx-auto max-w-lg">
+                    <div class="relative flex rounded-xl overflow-hidden shadow-2xl">
+                        <input type="text" id="searchInput" 
+                               class="w-full p-3 md:p-4 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-teal-400 focus:ring-opacity-50 transition duration-150" 
+                               placeholder="Search apps, games, or tools..."
+                               oninput="handleSearch(this.value)"
+                               onkeydown="if(event.key === 'Enter') handleSearch(this.value)">
+                        
+                        <!-- Search Button (For better touch target/mobile experience) -->
+                        <button class="bg-teal-500 p-3 md:p-4 text-white hover:bg-teal-600 transition duration-150"
+                                onclick="handleSearch(document.getElementById('searchInput').value)">
+                            <i data-lucide="search" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Listing Grid - Core Responsiveness -->
+            <section>
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 md:mb-8 text-center md:text-left">Top Recommended Apps</h2>
+                <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- App cards will be injected here by JS -->
+                </div>
+                <div id="loadingIndicator" class="text-center text-gray-500 py-12 hidden">
+                    <i data-lucide="loader-2" class="w-8 h-8 mx-auto animate-spin text-emerald-500"></i>
+                    <p class="mt-2">Loading apps...</p>
+                </div>
+                <div id="noResults" class="text-center text-gray-500 py-12 hidden">
+                    <i data-lucide="inbox" class="w-8 h-8 mx-auto text-gray-400"></i>
+                    <p class="mt-2 text-lg">No apps found matching your criteria.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Categories View (Hidden by default) - Core Responsiveness -->
+        <div id="categoriesView" class="container mx-auto px-4 py-6 md:py-10 hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 md:mb-8 text-center">Browse App Categories</h2>
+            <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+                <!-- Category cards will be injected here by JS -->
+            </div>
+            <hr class="my-8 md:my-10 border-gray-200">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-6" id="categoryAppsTitle">All Apps</h2>
+            <div id="filteredAppsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Filtered app cards will be injected here -->
+            </div>
+        </div>
+        
+        <!-- Top Apps View (NEW DEDICATED VIEW) -->
+        <div id="topAppsView" class="container mx-auto px-4 py-6 md:py-10 hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3 md:mb-4 text-center">🏆 EasyAPK Top Rated Applications 🏆</h2>
+            <p class="text-center text-gray-500 mb-8">All apps below are sorted by user rating, from highest to lowest.</p>
+            <div id="topAppsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Top app cards will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Contact View (NEW DEDICATED VIEW) -->
+        <div id="contactView" class="container mx-auto px-4 py-6 md:py-10 hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 md:mb-8 text-center">Get in Touch with EasyAPK</h2>
+            
+            <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-xl card-shadow grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Contact Form -->
+                <div>
+                    <h3 class="text-xl font-semibold text-emerald-600 mb-4">Send us a Message</h3>
+                    <form onsubmit="handleContactSubmit(event)">
+                        <div class="mb-4">
+                            <label for="contactName" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                            <input type="text" id="contactName" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition">
+                        </div>
+                        <div class="mb-4">
+                            <label for="contactEmail" class="block text-sm font-medium text-gray-700 mb-1">Your Email</label>
+                            <input type="email" id="contactEmail" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition">
+                        </div>
+                        <div class="mb-4">
+                            <label for="contactMessage" class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                            <textarea id="contactMessage" rows="4" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition"></textarea>
+                        </div>
+                        <button type="submit" class="w-full theme-gradient text-white font-semibold py-3 rounded-lg hover:opacity-90 transition duration-200 shadow-md">
+                            Submit Message
+                        </button>
+                    </form>
+                    <div id="contactFormMessage" class="mt-4 text-center text-sm font-medium hidden"></div>
+                </div>
+
+                <!-- Contact Info & FAQs -->
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 h-full">
+                    <h3 class="text-xl font-semibold text-emerald-800 mb-4 flex items-center">
+                        <i data-lucide="info" class="w-5 h-5 mr-2"></i> Quick Information
+                    </h3>
+                    <div class="space-y-3 text-gray-700">
+                        <p class="flex items-center">
+                            <i data-lucide="map-pin" class="w-5 h-5 mr-3 text-teal-600"></i> 
+                            <strong>Address:</strong> Global Digital Access Point, Internet, Earth
+                        </p>
+                        <p class="flex items-center">
+                            <i data-lucide="mail" class="w-5 h-5 mr-3 text-teal-600"></i> 
+                            <strong>Email:</strong> <a href="mailto:support@easyapk.co" class="text-teal-600 hover:underline">support@easyapk.co</a>
+                        </p>
+                        <p class="flex items-center">
+                            <i data-lucide="clock" class="w-5 h-5 mr-3 text-teal-600"></i> 
+                            <strong>Support Hours:</strong> Mon-Fri, 9am - 5pm GMT
+                        </p>
+                    </div>
+
+                    <h4 class="text-lg font-semibold text-emerald-800 mt-6 mb-3">Common Questions:</h4>
+                    <ul class="list-disc list-inside text-sm space-y-1 text-gray-600 pl-4">
+                        <li>**App missing?** Use the search bar on the Home page.</li>
+                        <li>**Download failed?** Try again later or check your internet connection.</li>
+                        <li>**Report an issue?** Use the form to the left!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- App Details Modal (Hidden by default) -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-content mx-auto bg-white rounded-xl shadow-2xl p-6 md:p-10 relative">
+            <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-800" onclick="closeDetailsModal()">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            
+            <div id="detailContent">
+                <!-- Detailed app information will be injected here -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-auto">
+        <div class="container mx-auto text-center px-4">
+            <p class="text-sm">
+                &copy; 2025 EasyAPK — Download your favorite apps safely.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Client-Side JavaScript Logic -->
+    <script>
+        // --- MOCK DATA SOURCE (Simulating apps.json) ---
+        const MOCK_APPS_JSON = JSON.stringify([
+            {
+                "name": "Photo Editor Plus",
+                "category": "Photography",
+                "version": "2.5.1",
+                "rating": 4.6, // Should show 4 full, 1 half star
+                "size": "22 MB",
+                "icon": "https://placehold.co/100x100/10b981/ffffff?text=PE",
+                "screenshots": [
+                    "https://placehold.co/400x300/e0f2f1/059669?text=Screenshot+1",
+                    "https://placehold.co/400x300/ccfbf1/059669?text=Screenshot+2",
+                    "https://placehold.co/400x300/a7f3d0/059669?text=Screenshot+3"
+                ],
+                "desc": "Powerful photo editing app with filters, effects, and advanced layering tools. Enhance your images like a professional on the go. Optimized for both portrait and landscape mobile screens, ensuring a seamless editing experience.",
+                "url": "https://www.dropbox.com/scl/fi/v5c747dy4vc0a927gv0jv/Student-Ai.apk?rlkey=vhf1r3659yo8o3v11geo91lkh&st=ai0bj078&dl=0"
+            },
+            {
+                "name": "Reminder Me",
+                "category": "Tools",
+                "version": "1.3.0",
+                "rating": 4.4, // Should show 4 full, 1 empty star
+                "size": "26 MB",
+                "icon": "https://placehold.co/100x100/06b6d4/ffffff?text=SC",
+                "screenshots": [
+                    "https://placehold.co/400x300/e0f7fa/0e7490?text=System+Monitor",
+                    "https://placehold.co/400x300/cffafe/0e7490?text=Junk+Removal"
+                ],
+                "desc": "Speed up your phone, boost memory, and remove junk files with a single tap. Keeps your device running smoothly and efficiently. Features a minimalist UI that scales perfectly on all screen sizes.",
+                "url": "https://drive.proton.me/urls/2RXJRMVA14#BvhOBzswANA2"
+            },
+            {
+                "name": "Student Ai",
+                "category": "Education",
+                "version": "3.1.0",
+                "rating": 4.8, // Should show 5 full stars
+                "size": "26 MB",
+                "icon": "https://drive.google.com/file/d/1SNMjx6Uzk-Jg2qTZNFZFK8zCGCmRTwds/view?usp=drivesdkp",
+                "screenshots": [
+                    "https://drive.google.com/file/d/1_VyjIs43L0O7c25Jl3kYKLjqHg3gEmLj/view?usp=drivesdk",
+                    "https://drive.google.com/file/d/1TDAaUeTi1bLuBqhO0Ll0m6_a9tQgLMHW/view?usp=drivesdk",
+                    "https://drive.google.com/file/d/1nKg-3l8dL5SAYYr0dPp12cp7HVYpZAps/view?usp=drivesdk",
+                    "https://drive.google.com/file/d/1fiK2MjmYVFGFK2E8jLsxOeZ3062s_G4D/view?usp=drivesdk"
+                ],
+                "desc": "An exciting endless runner game where you play as a speedy ninja. Collect coins and dodge obstacles! Designed with adaptive controls for responsive gameplay on both tablets and smartphones.",
+                "url": "https://drive.proton.me/urls/GXZ9XHB8VC#YkbvlS0MJpFP"
+            },
+            {
+                "name": "Media Streamer",
+                "category": "Media & Video",
+                "version": "1.0.5",
+                "rating": 3.2, // Should show 3 full, 1 empty, 1 half star
+                "size": "30 MB",
+                "icon": "https://placehold.co/100x100/6366f1/ffffff?text=MS",
+                "screenshots": [
+                    "https://placehold.co/400x300/e0e7ff/4338ca?text=Video+Player"
+                ],
+                "desc": "Stream and manage your media library seamlessly across all your devices. The interface automatically adjusts aspect ratios and button placements for optimal touch interaction.",
+                "url": "https://drive.google.com/uc?export=download&id=5fgH1234JkL56"
+            },
+            {
+                "name": "Productivity Hub",
+                "category": "Productivity",
+                "version": "1.0.0",
+                "rating": 3.7, // Should show 3 full, 1 half, 1 empty star
+                "size": "15 MB",
+                "icon": "https://placehold.co/100x100/f59e0b/ffffff?text=PH",
+                "screenshots": [
+                    "https://placehold.co/400x300/fef3c7/b45309?text=Dashboard"
+                ],
+                "desc": "All-in-one task manager, calendar, and note-taking tool designed for focus and efficiency.",
+                "url": "Student Ai (1).apk"
+            }
+        ]);
+        
+        // --- CORE APPLICATION LOGIC ---
+
+        let currentApps = [];
+        let uniqueCategories = [];
+
+        /**
+         * Sorts an array of apps by rating in descending order.
+         * @param {Array<Object>} apps - The array of apps.
+         * @returns {Array<Object>} A new array sorted by rating.
+         */
+        const sortAppsByRating = (apps) => {
+            // Sorts in descending order (highest rating first)
+            return [...apps].sort((a, b) => b.rating - a.rating);
+        };
+
+        /**
+         * Helper function to generate star HTML based on rating.
+         * CORRECTED LOGIC: Uses half-stars for better visual accuracy.
+         * @param {number} rating - The app rating (0.0 to 5.0).
+         * @returns {string} HTML string of star icons.
+         */
+        const generateStarRating = (rating) => {
+            // Clamp rating between 0 and 5
+            rating = Math.max(0, Math.min(5, rating));
+            
+            // Round to the nearest 0.5 for visual representation (e.g., 4.6 becomes 4.5)
+            const visualRating = Math.round(rating * 2) / 2; 
+
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= visualRating) {
+                    // Full Star
+                    starsHtml += '<i data-lucide="star" class="w-4 h-4 fill-yellow-500 text-yellow-500"></i>';
+                } else if (i - 0.5 === visualRating) {
+                    // Half Star
+                    starsHtml += '<i data-lucide="star-half" class="w-4 h-4 fill-yellow-500 text-yellow-500"></i>';
+                } else {
+                    // Empty Star
+                    starsHtml += '<i data-lucide="star" class="w-4 h-4 text-gray-300"></i>';
+                }
+            }
+
+            // Return the full rating display HTML
+            return `<div class="flex items-center space-x-0.5">${starsHtml}</div>`;
+        };
+
+
+        /**
+         * Updates the active state of navigation links.
+         * @param {string} activeId - The ID of the currently active navigation link (e.g., 'navHome').
+         */
+        const updateActiveNav = (activeId) => {
+            // List of all navigable links
+            const navIds = ['navHome', 'navCategories', 'navTopApps', 'navContact'];
+            
+            navIds.forEach(id => {
+                const link = document.getElementById(id);
+                if (link) {
+                    link.classList.remove('active-nav-link');
+                    link.classList.add('text-gray-600', 'hover:text-emerald-500');
+                }
+            });
+
+            // Set the active class on the current link
+            const activeLink = document.getElementById(activeId);
+            if (activeLink) {
+                activeLink.classList.add('active-nav-link');
+                activeLink.classList.remove('text-gray-600', 'hover:text-emerald-500');
+            }
+        };
+        
+        /**
+         * Switches the visibility between the main application views.
+         * @param {string} viewId - 'home', 'categories', 'topApps', 'contact'
+         * @param {string} category - Optional category to filter by
+         */
+        window.displayView = (viewId, category = null) => {
+            // Hide all views first
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('categoriesView').classList.add('hidden');
+            document.getElementById('topAppsView').classList.add('hidden'); 
+            document.getElementById('contactView').classList.add('hidden');
+
+            closeDetailsModal(); // Close modal on view switch
+
+            if (viewId === 'home') {
+                document.getElementById('homeView').classList.remove('hidden');
+                renderAppCards(currentApps, document.getElementById('appsGrid'));
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) { searchInput.value = ''; }
+                updateActiveNav('navHome'); // Set Home as active
+            } else if (viewId === 'categories') {
+                document.getElementById('categoriesView').classList.remove('hidden');
+                renderCategories();
+                if (category) {
+                    handleCategoryFilter(category);
+                } else {
+                    document.getElementById('categoryAppsTitle').textContent = "All Apps";
+                    renderAppCards(currentApps, document.getElementById('filteredAppsGrid'));
+                }
+                updateActiveNav('navCategories'); // Set Categories as active
+            } else if (viewId === 'topApps') {
+                document.getElementById('topAppsView').classList.remove('hidden');
+                // Sorting is already applied globally, just render the sorted list
+                renderAppCards(currentApps, document.getElementById('topAppsGrid'));
+                updateActiveNav('navTopApps'); // Set Top Apps as active
+            } else if (viewId === 'contact') {
+                document.getElementById('contactView').classList.remove('hidden');
+                updateActiveNav('navContact'); // Set Contact as active
+            }
+
+            // IMPORTANT: Call createIcons() after switching views to render icons inside the new view
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        
+        /**
+         * Renders app cards into a specified container.
+         * @param {Array<Object>} apps - List of apps to render.
+         * @param {HTMLElement} container - The DOM element to render into.
+         */
+        window.renderAppCards = (apps, container) => {
+            container.innerHTML = '';
+
+            if (apps.length === 0) {
+                if (container.id === 'appsGrid') {
+                    document.getElementById('noResults').classList.remove('hidden');
+                }
+                return;
+            } else {
+                if (container.id === 'appsGrid') {
+                    document.getElementById('noResults').classList.add('hidden');
+                }
+            }
+            
+            apps.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'app-card bg-white p-4 rounded-xl card-shadow flex flex-col transition duration-300';
+                card.innerHTML = `
+                    <div class="flex items-center mb-3 cursor-pointer" onclick="showAppDetails('${app.name}')">
+                        <img src="${app.icon}" onerror="this.onerror=null;this.src='https://placehold.co/60x60/f1f1f1/333333?text=A';" class="w-14 h-14 rounded-xl mr-4 border-2 border-emerald-100" alt="${app.name} icon">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 truncate max-w-[150px] sm:max-w-full">${app.name}</h3>
+                            <p class="text-sm text-gray-500">${app.category}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <!-- Uses the corrected star rating function -->
+                        ${generateStarRating(app.rating)}
+                        <p class="text-xs text-gray-500 mt-1">${app.rating.toFixed(1)} / 5.0</p>
+                    </div>
+
+                    <!-- Direct Download Button (Primary touch target) -->
+                    <a href="${app.url}" target="_blank" rel="noopener noreferrer" 
+                           class="mt-auto w-full flex items-center justify-center bg-emerald-500 text-white font-medium py-2 rounded-lg hover:bg-emerald-600 transition duration-200 shadow-md text-sm md:text-base">
+                        <i data-lucide="download" class="w-5 h-5 mr-2"></i>
+                        Download APK
+                    </a>
+                    
+                    <!-- View Details link (Secondary touch target) -->
+                    <button onclick="showAppDetails('${app.name}')" 
+                           class="mt-2 w-full text-xs md:text-sm text-gray-500 hover:text-emerald-600 transition duration-200">
+                        View Details
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+            // CRITICAL: Call createIcons() after rendering cards
+            lucide.createIcons();
+        };
+
+        /**
+         * Handles the search input filtering on the home page.
+         * @param {string} query 
+         */
+        window.handleSearch = (query) => {
+            const lowerQuery = query.toLowerCase();
+            // Filtering the already sorted list maintains the ranking for search results
+            const filteredApps = currentApps.filter(app => 
+                app.name.toLowerCase().includes(lowerQuery) || 
+                app.category.toLowerCase().includes(lowerQuery) ||
+                app.desc.toLowerCase().includes(lowerQuery)
+            );
+            renderAppCards(filteredApps, document.getElementById('appsGrid'));
+        };
+
+        /**
+         * Renders the category cards on the Categories page.
+         */
+        window.renderCategories = () => {
+            const container = document.getElementById('categoryGrid');
+            container.innerHTML = '';
+
+            uniqueCategories.forEach(category => {
+                const card = document.createElement('div');
+                // Increased padding for better touch target on mobile
+                card.className = 'p-3 md:p-5 bg-white rounded-xl card-shadow flex flex-col items-center justify-center text-center cursor-pointer hover:bg-emerald-50 transition duration-200';
+                card.onclick = () => displayView('categories', category);
+                
+                // --- CATEGORY ICON MAPPING ---
+                const iconMap = {
+                    'Photography': 'camera', 
+                    'Tools': 'wrench', 
+                    'Games': 'gamepad', 
+                    'Media & Video': 'video', 
+                    'Social': 'users', 
+                    'Productivity': 'clipboard-list'
+                };
+                const iconName = iconMap[category] || 'box';
+
+                card.innerHTML = `
+                    <i data-lucide="${iconName}" class="w-6 h-6 md:w-8 md:h-8 text-teal-600 mb-1 md:mb-2"></i>
+                    <h4 class="font-semibold text-sm md:text-base text-gray-800">${category}</h4>
+                `;
+                container.appendChild(card);
+            });
+            // CRITICAL: Call createIcons() after rendering categories
+            lucide.createIcons();
+        };
+
+        /**
+         * Filters the app list when a category is selected.
+         * @param {string} category 
+         */
+        window.handleCategoryFilter = (category) => {
+            document.getElementById('categoryAppsTitle').textContent = `Apps in: ${category}`;
+            // Filtering the already sorted list maintains the ranking within the category
+            const filteredApps = currentApps.filter(app => app.category === category);
+            renderAppCards(filteredApps, document.getElementById('filteredAppsGrid'));
+        };
+
+        /**
+         * Handles the contact form submission (simulated since no backend is present).
+         * @param {Event} event 
+         */
+        window.handleContactSubmit = (event) => {
+            event.preventDefault();
+            const messageBox = document.getElementById('contactFormMessage');
+            messageBox.classList.remove('hidden', 'text-red-600');
+            messageBox.classList.add('text-emerald-600', 'p-3', 'bg-emerald-100', 'rounded-lg');
+            messageBox.textContent = "Thank thank you! Your message has been received. We'll get back to you soon.";
+            
+            // Clear the form
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactMessage').value = '';
+
+            // Hide the success message after a few seconds
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        };
+        
+        /**
+         * Shows the detailed information for a selected app in a modal.
+         * @param {string} appName 
+         */
+        window.showAppDetails = (appName) => {
+            const app = currentApps.find(a => a.name === appName);
+            if (!app) return;
+
+            const detailContent = document.getElementById('detailContent');
+            
+            // Generate related apps (You May Also Like)
+            const relatedApps = currentApps.filter(a => a.category === app.category && a.name !== appName)
+                                           .slice(0, 3);
+            
+            const relatedHtml = relatedApps.map(related => `
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg shadow-sm hover:bg-gray-100 transition cursor-pointer" onclick="showAppDetails('${related.name}')">
+                    <img src="${related.icon}" onerror="this.onerror=null;this.src='https://placehold.co/40x40/f1f1f1/333333?text=A';" class="w-10 h-10 rounded-lg mr-3" alt="${related.name} icon">
+                    <div>
+                        <p class="font-medium text-gray-800">${related.name}</p>
+                        <p class="text-xs text-gray-500">${related.category}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            detailContent.innerHTML = `
+                <!-- Top Details -->
+                <div class="flex flex-col sm:flex-row items-start border-b pb-4 mb-4 md:pb-6 md:mb-6">
+                    <img src="${app.icon}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/f1f1f1/333333?text=A';" class="w-20 h-20 md:w-32 md:h-32 rounded-2xl md:rounded-3xl mr-0 mb-4 sm:mb-0 sm:mr-6 shadow-lg border-4 border-white" alt="${app.name} icon">
+                    <div>
+                        <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 mb-1">${app.name}</h1>
+                        <p class="text-base md:text-lg text-teal-600 font-semibold mb-2">${app.category}</p>
+                        <!-- Uses the corrected star rating function -->
+                        ${generateStarRating(app.rating)}
+                        <p class="text-sm text-gray-500 mt-1">${app.rating.toFixed(1)} Rating</p>
+                    </div>
+                </div>
+
+                <!-- Specs & Download - Responsive Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8">
+                    <!-- Description Column -->
+                    <div class="md:col-span-2">
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-3 md:mb-4">About This App</h2>
+                        <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-6">${app.desc}</p>
+
+                        <div class="space-y-2 text-gray-700 text-sm">
+                            <p class="flex items-center"><i data-lucide="zap" class="w-5 h-5 mr-3 text-emerald-500"></i> <strong>Version:</strong> ${app.version}</p>
+                            <p class="flex items-center"><i data-lucide="hard-drive" class="w-5 h-5 mr-3 text-emerald-500"></i> <strong>Size:</strong> ${app.size}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Download/Action Column -->
+                    <div class="md:col-span-1 p-5 bg-emerald-50 rounded-xl">
+                        <h3 class="text-xl font-bold text-emerald-800 mb-4">Get the APK</h3>
+                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" 
+                           class="w-full flex items-center justify-center theme-gradient text-white font-extrabold py-3 rounded-xl hover:opacity-90 transition duration-200 shadow-xl shadow-emerald-200 text-base md:text-lg">
+                            <i data-lucide="download" class="w-6 h-6 mr-2"></i>
+                            Download APK
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Related Apps -->
+                ${relatedApps.length > 0 ? `
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4">You May Also Like</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${relatedHtml}
+                </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('detailModal').style.display = 'flex';
+            document.body.classList.add('overflow-hidden');
+            // CRITICAL: Call createIcons() after injecting modal content
+            lucide.createIcons();
+            // Scroll to top of modal for clean view
+            document.getElementById('detailModal').scrollTop = 0;
+        };
+        
+        /**
+         * Closes the app details modal.
+         */
+        window.closeDetailsModal = () => {
+            document.getElementById('detailModal').style.display = 'none';
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        /**
+         * Initializes the application.
+         */
+        const initializeApp = () => {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            loadingIndicator.classList.remove('hidden');
+
+            try {
+                // 1. Load Data
+                const apps = JSON.parse(MOCK_APPS_JSON);
+                
+                // CRITICAL CHANGE: Sort the apps by rating descending to fulfill "Top Apps" ranking
+                currentApps = sortAppsByRating(apps); 
+                
+                // 2. Identify Categories
+                uniqueCategories = [...new Set(apps.map(app => app.category))];
+                
+                // 3. Render Home View (default)
+                renderAppCards(currentApps, document.getElementById('appsGrid'));
+                displayView('home'); // This will also set the initial active nav link
+
+            } catch (e) {
+                console.error("Error initializing app data:", e);
+                // Simple error message display
+                const errorDiv = document.createElement('div');
+                errorDiv.id = 'errorDisplay';
+                errorDiv.className = 'text-center text-red-600 py-12';
+                errorDiv.innerHTML = '<i data-lucide="alert-triangle" class="w-8 h-8 mx-auto"></i><p class="mt-2 text-lg">Failed to load app data. Check console.</p>';
+                document.getElementById('homeView').appendChild(errorDiv);
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                // Ensure lucide icons are created on initial load
+                lucide.createIcons();
+            }
+        };
+
+        // Initialize the app on load
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
